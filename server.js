@@ -20,6 +20,7 @@ import blogRoutes from './routes/blogs.js'
 import serviceRoutes from './routes/services.js'
 import testimonialRoutes from './routes/testimonials.js'
 import adminRoutes from './routes/admin.js'
+import { Admin } from './models/index.js'
 
 dotenv.config()
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -41,7 +42,7 @@ const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 200,
   message: { error: 'Too many requests, please try again later.' },
-  validate: { xForwardedForHeader: false },
+  validate: false,
 })
 app.use('/api/', limiter)
 
@@ -49,7 +50,7 @@ const authLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 20,
   message: { error: 'Too many login attempts.' },
-  validate: { xForwardedForHeader: false },
+  validate: false,
 })
 app.use('/api/auth', authLimiter)
 
@@ -130,6 +131,23 @@ app.use((err, req, res, next) => {
 })
 
 // ===== Database Connection =====
+async function seedAdmin() {
+  try {
+    const existing = await Admin.findOne({ email: (process.env.ADMIN_EMAIL || 'admin@redmoontechnology.com').toLowerCase() })
+    if (!existing) {
+      await Admin.create({
+        name: 'Red Moon Admin',
+        email: process.env.ADMIN_EMAIL || 'admin@redmoontechnology.com',
+        password: process.env.ADMIN_PASSWORD || 'RedMoon@2024',
+        role: 'super_admin',
+      })
+      console.log('👤 Admin seeded successfully')
+    }
+  } catch (err) {
+    console.error('Admin seed error:', err.message)
+  }
+}
+
 async function connectDB() {
   try {
     await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/redmoon_tech', {
@@ -137,6 +155,7 @@ async function connectDB() {
       connectTimeoutMS: 10000,
     })
     console.log('✅ MongoDB connected')
+    await seedAdmin()
   } catch (err) {
     console.error('❌ MongoDB connection failed:', err.message)
     if (!process.env.VERCEL) {

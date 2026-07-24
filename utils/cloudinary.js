@@ -1,5 +1,4 @@
 import crypto from 'crypto'
-import fs from 'fs/promises'
 import path from 'path'
 
 const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME
@@ -24,15 +23,22 @@ function buildSignature(params) {
     .digest('hex')
 }
 
-export async function uploadImageToCloudinary(filePath, folder = CLOUDINARY_FOLDER) {
+export async function uploadImageToCloudinary(source, folder = CLOUDINARY_FOLDER, filename = 'upload') {
   if (!hasCloudinaryConfig) return null
 
-  const buffer = await fs.readFile(filePath)
+  let buffer
+  if (Buffer.isBuffer(source)) {
+    buffer = source
+  } else {
+    const fsAsync = await import('fs/promises')
+    buffer = await fsAsync.readFile(source)
+    filename = path.basename(source)
+  }
+
   const timestamp = Math.floor(Date.now() / 1000)
   const params = { folder, timestamp }
   const signature = buildSignature(params)
   const formData = new FormData()
-  const filename = path.basename(filePath)
 
   formData.append('file', new Blob([buffer]), filename)
   formData.append('api_key', CLOUDINARY_API_KEY)
@@ -56,7 +62,7 @@ export async function uploadImageToCloudinary(filePath, folder = CLOUDINARY_FOLD
     }
 
     return data.secure_url || data.url || null
-  } finally {
-    await fs.unlink(filePath).catch(() => {})
+  } catch (err) {
+    throw err
   }
 }

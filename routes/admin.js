@@ -82,7 +82,7 @@ router.post('/portfolio', upload.array('images', 10), async (req, res) => {
   try {
     const images = []
     for (const file of req.files || []) {
-      const url = await uploadImageToCloudinary(file.path, 'redmoon/portfolio')
+      const url = await uploadImageToCloudinary(file.buffer || file.path, 'redmoon/portfolio', file.originalname)
       images.push(url || `/uploads/images/${file.filename}`)
     }
     const tech = req.body.tech ? req.body.tech.split(',').map(t => t.trim()) : []
@@ -98,7 +98,7 @@ router.put('/portfolio/:id', upload.array('images', 10), async (req, res) => {
     if (req.files?.length) {
       updates.images = []
       for (const file of req.files) {
-        const url = await uploadImageToCloudinary(file.path, 'redmoon/portfolio')
+        const url = await uploadImageToCloudinary(file.buffer || file.path, 'redmoon/portfolio', file.originalname)
         updates.images.push(url || `/uploads/images/${file.filename}`)
       }
     }
@@ -134,7 +134,7 @@ router.post('/blogs', upload.single('featuredImage'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/blogs')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/blogs', req.file.originalname)
       updates.featuredImage = url || `/uploads/images/${req.file.filename}`
     }
     if (req.body.tags) updates.tags = req.body.tags.split(',').map(t => t.trim())
@@ -148,7 +148,7 @@ router.put('/blogs/:id', upload.single('featuredImage'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/blogs')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/blogs', req.file.originalname)
       updates.featuredImage = url || `/uploads/images/${req.file.filename}`
     }
     if (req.body.tags) updates.tags = req.body.tags.split(',').map(t => t.trim())
@@ -217,7 +217,7 @@ router.post('/services', upload.single('image'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/services')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/services', req.file.originalname)
       updates.image = url || `/uploads/images/${req.file.filename}`
     }
     if (req.body.features) updates.features = req.body.features.split(',').map(f => f.trim())
@@ -230,7 +230,7 @@ router.put('/services/:id', upload.single('image'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/services')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/services', req.file.originalname)
       updates.image = url || `/uploads/images/${req.file.filename}`
     }
     if (req.body.features) updates.features = req.body.features.split(',').map(f => f.trim())
@@ -258,7 +258,7 @@ router.post('/testimonials', upload.single('avatar'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/testimonials')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/testimonials', req.file.originalname)
       updates.avatar = url || `/uploads/images/${req.file.filename}`
     }
     const item = await Testimonial.create(updates)
@@ -270,7 +270,7 @@ router.put('/testimonials/:id', upload.single('avatar'), async (req, res) => {
   try {
     const updates = { ...req.body }
     if (req.file) {
-      const url = await uploadImageToCloudinary(req.file.path, 'redmoon/testimonials')
+      const url = await uploadImageToCloudinary(req.file.buffer || req.file.path, 'redmoon/testimonials', req.file.originalname)
       updates.avatar = url || `/uploads/images/${req.file.filename}`
     }
     const item = await Testimonial.findByIdAndUpdate(req.params.id, updates, { new: true })

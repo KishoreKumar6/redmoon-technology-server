@@ -64,6 +64,7 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
 const allowedOrigins = [
   process.env.CLIENT_URL,
   'https://redmoon-technology.vercel.app',
+  'https://redmoon-technology-client.vercel.app',
   'https://redmoontechnology.com',
   'http://localhost:5173',
 ].filter(Boolean)
@@ -96,6 +97,25 @@ app.use('/api/testimonials', testimonialRoutes)
 app.use('/api/admin', adminRoutes)
 
 // ===== Health Check =====
+app.get('/', (req, res) => {
+  res.json({
+    name: 'Red Moon Technology API',
+    status: 'OK',
+    endpoints: [
+      '/api/auth',
+      '/api/contact',
+      '/api/newsletter',
+      '/api/careers',
+      '/api/portfolio',
+      '/api/blogs',
+      '/api/services',
+      '/api/testimonials',
+      '/api/admin',
+    ],
+    docs: 'Visit /api/health for live status',
+  })
+})
+
 app.get('/api/health', (req, res) => {
   const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting']
   res.json({
